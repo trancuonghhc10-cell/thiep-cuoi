@@ -1363,181 +1363,360 @@
     }
 
     /* ============================================================
-       SECTION 7: HỘP QUÀ MỪNG (WEDDING GIFT BOX + BANK QR MODAL)
+       SECTION 7: HỘP QUÀ MỪNG (CHUNGDOI-EXACT ANIMATED 3D GIFT BOX + MODAL)
        ============================================================ */
     .gift-section {
       position: relative;
-      padding: 12px 20px 30px;
-      display: flex;
-      justify-content: center;
-      overflow: hidden;
-    }
-    .gift-card {
-      position: relative;
       z-index: 2;
-      width: 100%;
-      max-width: 410px;
-      background-color: #fbf5eb;
-      background-image: url('./assets/theme-red/cream-paper.webp');
-      background-size: cover;
-      border-radius: 12px;
-      padding: 30px 24px 32px;
+      padding: 26px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: clip;
       text-align: center;
-      box-shadow: 4px 6px 18px rgba(48, 12, 16, 0.16);
-      border: 1px solid rgba(81, 20, 25, 0.1);
     }
-    @media (min-width: 768px) {
-      .gift-card { max-width: 500px; }
-    }
-    .gift-icon-wrap {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #681c23, #4c1116 70%, #370a0f 100%);
-      color: #f8e5c4;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 8px 20px rgba(81, 20, 25, 0.28);
-      animation: giftBob 2.8s ease-in-out infinite;
-    }
-    @keyframes giftBob {
-      0%, 100% { transform: translateY(0) rotate(0deg); }
-      35% { transform: translateY(-5px) rotate(-3deg); }
-      70% { transform: translateY(-3px) rotate(3deg); }
+    .gift-section .castle-watermark {
+      top: 6%;
+      bottom: auto;
+      opacity: 0.1;
     }
     .gift-title {
+      position: relative;
+      z-index: 2;
       font-family: var(--font-serif);
       font-size: 20px;
       font-weight: 700;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.03em;
       text-transform: uppercase;
       color: var(--burgundy);
-      margin: 0 0 10px;
-    }
-    .gift-desc {
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: rgba(81, 20, 25, 0.78);
-      margin: 0 auto 20px;
-      max-width: 340px;
-    }
-    .gift-open-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border: 0;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #5d181f 0%, #481015 100%);
-      color: #fff7ee;
-      padding: 12px 30px;
-      font-family: var(--font-serif);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(81, 20, 25, 0.28);
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .gift-open-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(81, 20, 25, 0.36);
+      margin: 0 0 12px;
     }
 
-    /* Gift QR Modal contents */
-    .gift-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin: 0 0 16px;
-    }
-    .gift-tab-btn {
-      border: 1.5px solid rgba(81, 20, 25, 0.22);
-      border-radius: 10px;
-      background: #fffaf3;
-      color: var(--burgundy);
-      padding: 10px 8px;
-      font-family: var(--font-serif);
-      font-size: 13.5px;
-      font-weight: 600;
+    /* Interactive 3D Gift Box Stage */
+    .igb-trigger {
+      position: relative;
+      z-index: 2;
+      width: 310px;
+      height: 340px;
+      max-width: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
       cursor: pointer;
-      transition: all 0.2s;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    .gift-tab-btn.active {
-      background: var(--burgundy);
-      border-color: var(--burgundy);
-      color: #fff7eb;
-      box-shadow: 0 4px 12px rgba(81, 20, 25, 0.24);
+    @media (min-width: 768px) {
+      .igb-trigger { width: 330px; height: 357px; }
     }
-    .gift-qr-panel {
-      display: none;
+    .igb-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 28px;
+    }
+
+    /* 4 Twinkling Gold Sparkles */
+    .igb-sparkle {
+      position: absolute;
+      z-index: 20;
+      pointer-events: none;
+      color: #b58b2f;
+      line-height: 1;
+      animation: igbSparkleAnim 2s ease-in-out infinite;
+    }
+    .igb-sp1 { top: 8%; left: 14%; font-size: 28px; animation-delay: 0s; }
+    .igb-sp2 { top: 18%; right: 10%; font-size: 21px; animation-delay: 0.6s; }
+    .igb-sp3 { top: 32%; left: 5%; font-size: 18px; animation-delay: 1.2s; }
+    .igb-sp4 { top: 26%; right: 5%; font-size: 18px; animation-delay: 1.7s; }
+
+    /* Main Bobbing Group */
+    .igb-bob {
+      position: relative;
+      width: 260px;
+      height: 286px;
+      animation: igbGiftBob 3s ease-in-out infinite;
+      will-change: transform;
+    }
+    .igb-shadow {
+      position: absolute;
+      left: 50%;
+      bottom: -8px;
+      width: 190px;
+      height: 12px;
+      margin-left: -95px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.45);
+      filter: blur(4px);
+      z-index: 0;
+      animation: igbShadowPulse 3s ease-in-out infinite;
+    }
+    .igb-box {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 224px;
+      max-height: 270px;
+      margin-left: -112px;
+      object-fit: contain;
+      z-index: 2;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25));
+      transition: transform 0.35s ease;
+    }
+
+    /* 6 Mini Floating Vintage Gift Boxes */
+    .igb-decor {
+      position: absolute;
+      pointer-events: none;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.24));
+    }
+    .igb-decor-1 { z-index: 1; left: -24px; top: 14px; width: 46px; --rot: -22deg; transform: rotate(-22deg); }
+    .igb-decor-2 { z-index: 1; left: 218px; top: 4px; width: 50px; --rot: 20deg; transform: rotate(20deg); }
+    .igb-decor-3 { z-index: 1; left: -20px; top: 156px; width: 35px; --rot: -18deg; transform: rotate(-18deg); }
+    .igb-decor-4 { z-index: 1; left: 236px; top: 148px; width: 33px; --rot: 14deg; transform: rotate(14deg); }
+    .igb-decor-5 { z-index: 3; left: -8px; top: 218px; width: 56px; --rot: 8deg; transform: rotate(8deg); }
+    .igb-decor-6 { z-index: 3; left: 162px; top: 224px; width: 52px; --rot: -14deg; transform: rotate(-14deg); }
+
+    /* Confetti Emitter on Hover / Active */
+    .igb-confetti-wrap {
+      position: absolute;
+      left: 50%;
+      bottom: 220px;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .igb-confetti {
+      position: absolute;
+      opacity: 0;
+    }
+    .igb-c1 { width: 8px; height: 14px; border-radius: 3px; background: #ec4899; --cx: -48px; --cy: -115px; --cr: -240deg; }
+    .igb-c2 { width: 10px; height: 10px; border-radius: 50%; background: #b58b2f; --cx: 38px; --cy: -135px; --cr: 320deg; }
+    .igb-c3 { width: 12px; height: 7px; border-radius: 3px; background: #22c55e; --cx: -14px; --cy: -150px; --cr: 420deg; }
+    .igb-c4 { width: 8px; height: 12px; border-radius: 3px; background: #a855f7; --cx: 62px; --cy: -98px; --cr: 280deg; }
+    .igb-c5 { width: 9px; height: 9px; border-radius: 50%; background: #3b82f6; --cx: -68px; --cy: -88px; --cr: -360deg; }
+    .igb-c6 { width: 11px; height: 6px; border-radius: 3px; background: #eab308; --cx: 18px; --cy: -120px; --cr: 520deg; }
+    .igb-c7 { width: 7px; height: 12px; border-radius: 3px; background: #f43f5e; --cx: -32px; --cy: -96px; --cr: -410deg; }
+    .igb-c8 { width: 9px; height: 9px; border-radius: 50%; background: #d4a34a; --cx: 48px; --cy: -145px; --cr: 380deg; }
+
+    .igb-hint {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      color: var(--burgundy);
+      animation: igbHintPulse 2s ease-in-out infinite;
+    }
+
+    /* Hover / Active Pop + Fly-Up Animations */
+    .igb-trigger:hover .igb-box,
+    .igb-trigger:focus-visible .igb-box,
+    .igb-trigger.is-popping .igb-box {
+      animation: igbBoxPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .igb-trigger:hover .igb-decor-1, .igb-trigger.is-popping .igb-decor-1 { animation: igbDecorFly 1.4s ease-in-out 0s infinite; }
+    .igb-trigger:hover .igb-decor-2, .igb-trigger.is-popping .igb-decor-2 { animation: igbDecorFly 1.6s ease-in-out 0.15s infinite; }
+    .igb-trigger:hover .igb-decor-3, .igb-trigger.is-popping .igb-decor-3 { animation: igbDecorFly 1.5s ease-in-out 0.25s infinite; }
+    .igb-trigger:hover .igb-decor-4, .igb-trigger.is-popping .igb-decor-4 { animation: igbDecorFly 1.7s ease-in-out 0.1s infinite; }
+    .igb-trigger:hover .igb-decor-5, .igb-trigger.is-popping .igb-decor-5 { animation: igbDecorFly 1.8s ease-in-out 0.3s infinite; }
+    .igb-trigger:hover .igb-decor-6, .igb-trigger.is-popping .igb-decor-6 { animation: igbDecorFly 1.6s ease-in-out 0.2s infinite; }
+
+    .igb-trigger:hover .igb-confetti,
+    .igb-trigger:focus-visible .igb-confetti,
+    .igb-trigger.is-popping .igb-confetti {
+      animation: igbConfettiFly 1.05s ease-out infinite;
+    }
+    .igb-trigger:hover .igb-c2, .igb-trigger.is-popping .igb-c2 { animation-delay: 0.12s; }
+    .igb-trigger:hover .igb-c3, .igb-trigger.is-popping .igb-c3 { animation-delay: 0.22s; }
+    .igb-trigger:hover .igb-c4, .igb-trigger.is-popping .igb-c4 { animation-delay: 0.08s; }
+    .igb-trigger:hover .igb-c5, .igb-trigger.is-popping .igb-c5 { animation-delay: 0.18s; }
+    .igb-trigger:hover .igb-c6, .igb-trigger.is-popping .igb-c6 { animation-delay: 0.28s; }
+    .igb-trigger:hover .igb-c7, .igb-trigger.is-popping .igb-c7 { animation-delay: 0.15s; }
+    .igb-trigger:hover .igb-c8, .igb-trigger.is-popping .igb-c8 { animation-delay: 0.05s; }
+
+    @keyframes igbGiftBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes igbShadowPulse {
+      0%, 100% { transform: scaleX(1); opacity: 0.3; }
+      50% { transform: scaleX(0.9); opacity: 0.18; }
+    }
+    @keyframes igbSparkleAnim {
+      0%, 100% { opacity: 0.12; transform: scale(0.45); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes igbHintPulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    @keyframes igbBoxPop {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      45% { transform: translateY(-14px) scale(1.08) rotate(-3deg); }
+      100% { transform: translateY(-8px) scale(1.05) rotate(0deg); }
+    }
+    @keyframes igbDecorFly {
+      0% { transform: translateY(0) rotate(var(--rot, 0deg)); opacity: 1; }
+      75% { opacity: 0.9; }
+      100% { transform: translateY(-68px) rotate(calc(var(--rot, 0deg) + 18deg)); opacity: 0; }
+    }
+    @keyframes igbConfettiFly {
+      0% { transform: translate(0, 0) rotate(0deg) scale(0.5); opacity: 0; }
+      18% { opacity: 1; }
+      100% { transform: translate(var(--cx, 0px), var(--cy, -120px)) rotate(var(--cr, 360deg)) scale(1); opacity: 0; }
+    }
+
+    /* ChungDoi-exact Opened Gift Modal (#511419 Banner + #FFF7EB Body) */
+    .gift-modal-box {
+      position: relative;
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff7eb;
+      border-radius: 16px;
+      padding: 0;
+      box-shadow: 0 24px 64px rgba(18, 4, 6, 0.44);
+      color: var(--burgundy);
+    }
+    .gift-modal-header {
+      position: relative;
+      background: #511419;
+      padding: 22px 44px 18px;
       text-align: center;
     }
-    .gift-qr-panel.active {
-      display: block;
+    .gift-modal-header h3 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
     }
-    .gift-qr-box {
-      background: #ffffff;
-      border: 1px solid rgba(81, 20, 25, 0.14);
-      border-radius: 14px;
-      padding: 12px;
-      margin: 0 auto 14px;
-      max-width: 280px;
-      box-shadow: 0 6px 18px rgba(45, 10, 14, 0.08);
+    .gift-modal-close {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
     }
-    .gift-qr-box img {
-      width: 100%;
-      height: auto;
-      border-radius: 8px;
-      display: block;
+    .gift-modal-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
     }
-    .gift-bank-meta {
-      background: #fffaf3;
-      border: 1px solid rgba(81, 20, 25, 0.12);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      text-align: left;
-      font-size: 13px;
-      line-height: 1.65;
-      color: #4b2327;
+    .gift-modal-body {
+      padding: 22px 20px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 24px;
     }
-    .gift-bank-meta strong {
+    .gift-recipient {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1 1 200px;
+      max-width: 230px;
+      text-align: center;
+    }
+    .gift-recipient-title {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--burgundy);
     }
-    .gift-modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .gift-action-btn {
-      display: inline-flex;
+    .gift-qr-square {
+      width: 184px;
+      height: 184px;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 9px;
+      border: 2px solid rgba(81, 20, 25, 0.125);
+      box-shadow: 0 10px 22px rgba(45, 10, 14, 0.14);
+      display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: var(--font-serif);
+    }
+    .gift-qr-square img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .gift-bank-lines {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--burgundy);
+    }
+    .gift-bank-name {
+      margin: 0;
+      font-size: 12.5px;
+      opacity: 0.88;
+    }
+    .gift-bank-num {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+    }
+    .gift-bank-holder {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .gift-pill-row {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .gift-save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 0;
+      border-radius: 999px;
+      padding: 6px 13px;
+      background: rgba(81, 20, 25, 0.085);
+      color: var(--burgundy);
+      font-family: var(--font-serif);
+      font-size: 12px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: transform 0.15s, background 0.2s;
+      transition: background 0.2s, transform 0.15s;
     }
-    .gift-action-btn.primary {
-      border: 0;
-      background: var(--burgundy);
-      color: #fff7eb;
+    .gift-save-pill:hover {
+      background: rgba(81, 20, 25, 0.16);
     }
-    .gift-action-btn.secondary {
-      border: 1.5px solid var(--burgundy);
-      background: transparent;
-      color: var(--burgundy);
-    }
-    .gift-action-btn:active {
-      transform: scale(0.97);
+    .gift-save-pill:active {
+      transform: scale(0.96);
     }
 
     /* ============================================================
@@ -2211,25 +2390,43 @@
         </div>
       </section>
 
-      <!-- SECTION 7: HỘP QUÀ MỪNG (MỪNG CƯỚI) -->
+      <!-- SECTION 7: HỘP QUÀ MỪNG (CHUNGDOI-EXACT 3D GIFT BOX) -->
       <section class="gift-section reveal">
-        <div class="gift-card">
-          <div class="gift-icon-wrap" aria-hidden="true">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="20 12 20 22 4 22 4 12" />
-              <rect x="2" y="7" width="20" height="5" rx="1" />
-              <line x1="12" y1="22" x2="12" y2="7" />
-              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
-              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-            </svg>
+        <img class="castle-watermark" src="./assets/theme-red/castle-sketch.webp" alt="" aria-hidden="true" />
+        <h2 class="gift-title">HỘP QUÀ MỪNG</h2>
+
+        <button type="button" class="igb-trigger" id="openGiftBtn" aria-label="Mở hộp mừng cưới">
+          <div class="igb-stage">
+            <span class="igb-sparkle igb-sp1" aria-hidden="true">✦</span>
+            <span class="igb-sparkle igb-sp2" aria-hidden="true">✦</span>
+            <span class="igb-sparkle igb-sp3" aria-hidden="true">✦</span>
+            <span class="igb-sparkle igb-sp4" aria-hidden="true">✦</span>
+
+            <div class="igb-confetti-wrap" aria-hidden="true">
+              <span class="igb-confetti igb-c1"></span>
+              <span class="igb-confetti igb-c2"></span>
+              <span class="igb-confetti igb-c3"></span>
+              <span class="igb-confetti igb-c4"></span>
+              <span class="igb-confetti igb-c5"></span>
+              <span class="igb-confetti igb-c6"></span>
+              <span class="igb-confetti igb-c7"></span>
+              <span class="igb-confetti igb-c8"></span>
+            </div>
+
+            <div class="igb-bob">
+              <div class="igb-shadow" aria-hidden="true"></div>
+              <img class="igb-decor igb-decor-1" src="./assets/theme-red/giftbox-mini-1.webp" alt="" aria-hidden="true" />
+              <img class="igb-decor igb-decor-2" src="./assets/theme-red/giftbox-mini-1.webp" alt="" aria-hidden="true" />
+              <img class="igb-decor igb-decor-3" src="./assets/theme-red/giftbox-mini-2.webp" alt="" aria-hidden="true" />
+              <img class="igb-decor igb-decor-4" src="./assets/theme-red/giftbox-mini-2.webp" alt="" aria-hidden="true" />
+              <img class="igb-box" src="./assets/theme-red/giftbox-main.webp" alt="Hộp quà mừng cưới" />
+              <img class="igb-decor igb-decor-5" src="./assets/theme-red/giftbox-mini-2.webp" alt="" aria-hidden="true" />
+              <img class="igb-decor igb-decor-6" src="./assets/theme-red/giftbox-mini-1.webp" alt="" aria-hidden="true" />
+            </div>
+
+            <p class="igb-hint">Nhấn để mở</p>
           </div>
-          <h2 class="gift-title">HỘP QUÀ MỪNG</h2>
-          <p class="gift-desc">Cảm ơn bạn đã dành tình cảm và lời chúc tốt đẹp cho chúng mình. Nếu không thể đến chung vui trực tiếp, bạn có thể gửi món quà nhỏ tới cô dâu &amp; chú rể tại đây ♥</p>
-          <button type="button" class="gift-open-btn" id="openGiftBtn">
-            <span>🎁</span>
-            <span>Mở hộp mừng cưới</span>
-          </button>
-        </div>
+        </button>
       </section>
 
       <!-- FOOTER -->
@@ -2241,48 +2438,54 @@
   </div>
 
   <!-- ========================================================
-       GIFT QR MODAL (Hộp quà mừng — Chú Rể & Cô Dâu)
+       GIFT QR MODAL (CHUNGDOI-EXACT #511419 BANNER + #FFF7EB BODY)
        ======================================================== -->
-  <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true" aria-label="Hộp quà mừng cưới">
-    <div class="clean-modal">
-      <button type="button" class="modal-x" data-close="giftModal" aria-label="Đóng">&times;</button>
-      <h3>Hộp quà mừng cưới</h3>
-      <p class="m-desc">Chân thành cảm ơn tấm lòng và lời chúc phúc của Quý khách dành cho Trần Cường &amp; Lương Thúy ♥</p>
-
-      <div class="gift-tabs" id="giftTabs">
-        <button type="button" class="gift-tab-btn active" data-gift-tab="groom">Mừng Chú Rể</button>
-        <button type="button" class="gift-tab-btn" data-gift-tab="bride">Mừng Cô Dâu</button>
+  <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true" aria-label="Hộp quà mừng">
+    <div class="gift-modal-box">
+      <div class="gift-modal-header">
+        <h3>HỘP QUÀ MỪNG</h3>
+        <button type="button" class="gift-modal-close" data-close="giftModal" aria-label="Đóng">&times;</button>
       </div>
 
-      <!-- Groom QR (Techcombank) -->
-      <div class="gift-qr-panel active" id="giftPanelGroom">
-        <div class="gift-qr-box">
-          <img src="./assets/qr-groom.jpg" alt="Mã QR Techcombank chú rể Trần Mạnh Cường" />
+      <div class="gift-modal-body" id="giftModalBody">
+        <!-- Groom Card (Techcombank) -->
+        <div class="gift-recipient" id="giftCardGroom">
+          <h4 class="gift-recipient-title">Chú Rể - Trần Mạnh Cường</h4>
+          <div class="gift-qr-square">
+            <img src="./assets/qr-groom-square.png" alt="QR - Chú Rể - Trần Mạnh Cường" />
+          </div>
+          <div class="gift-bank-lines">
+            <p class="gift-bank-name">Techcombank</p>
+            <p class="gift-bank-num" data-copy-stk="8811116888" data-copy-label="STK Chú Rể (8811 1168 88)" title="Chạm để sao chép">8811 1168 88</p>
+            <p class="gift-bank-holder">Trần Mạnh Cường</p>
+          </div>
+          <div class="gift-pill-row">
+            <a class="gift-save-pill" href="./assets/qr-groom.jpg" download="QR-Chu-Re-Tran-Manh-Cuong.jpg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Lưu QR</span>
+            </a>
+            <button type="button" class="gift-save-pill" data-copy-stk="8811116888" data-copy-label="STK Chú Rể (8811 1168 88)">Sao chép</button>
+          </div>
         </div>
-        <div class="gift-bank-meta">
-          <div>Ngân hàng: <strong>Techcombank</strong></div>
-          <div>Chủ tài khoản: <strong>TRAN MANH CUONG</strong></div>
-          <div>Số tài khoản: <strong>8811 1168 88</strong></div>
-        </div>
-        <div class="gift-modal-actions">
-          <button type="button" class="gift-action-btn primary" data-copy-stk="8811116888" data-copy-label="STK Chú Rể (8811 1168 88)">Sao chép STK</button>
-          <a class="gift-action-btn secondary" href="./assets/qr-groom.jpg" download="QR-Chu-Re-Tran-Manh-Cuong.jpg">Tải ảnh QR ↓</a>
-        </div>
-      </div>
 
-      <!-- Bride QR (VietinBank) -->
-      <div class="gift-qr-panel" id="giftPanelBride">
-        <div class="gift-qr-box">
-          <img src="./assets/qr-bride.jpg" alt="Mã QR VietinBank cô dâu Lương Thị Thúy" />
-        </div>
-        <div class="gift-bank-meta">
-          <div>Ngân hàng: <strong>VietinBank (CN Hai Bà Trưng)</strong></div>
-          <div>Chủ tài khoản: <strong>LUONG THI THUY</strong></div>
-          <div>Số tài khoản: <strong>100003498091</strong></div>
-        </div>
-        <div class="gift-modal-actions">
-          <button type="button" class="gift-action-btn primary" data-copy-stk="100003498091" data-copy-label="STK Cô Dâu (100003498091)">Sao chép STK</button>
-          <a class="gift-action-btn secondary" href="./assets/qr-bride.jpg" download="QR-Co-Dau-Luong-Thi-Thuy.jpg">Tải ảnh QR ↓</a>
+        <!-- Bride Card (VietinBank) -->
+        <div class="gift-recipient" id="giftCardBride">
+          <h4 class="gift-recipient-title">Cô Dâu - Lương Thị Thúy</h4>
+          <div class="gift-qr-square">
+            <img src="./assets/qr-bride-square.png" alt="QR - Cô Dâu - Lương Thị Thúy" />
+          </div>
+          <div class="gift-bank-lines">
+            <p class="gift-bank-name">VietinBank</p>
+            <p class="gift-bank-num" data-copy-stk="100003498091" data-copy-label="STK Cô Dâu (100003498091)" title="Chạm để sao chép">100003498091</p>
+            <p class="gift-bank-holder">Lương Thị Thúy</p>
+          </div>
+          <div class="gift-pill-row">
+            <a class="gift-save-pill" href="./assets/qr-bride.jpg" download="QR-Co-Dau-Luong-Thi-Thuy.jpg">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Lưu QR</span>
+            </a>
+            <button type="button" class="gift-save-pill" data-copy-stk="100003498091" data-copy-label="STK Cô Dâu (100003498091)">Sao chép</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2841,22 +3044,22 @@
       });
 
       /* ========================================================
-         HỘP QUÀ MỪNG MODAL (QR CHÚ RỂ & CÔ DÂU)
+         HỘP QUÀ MỪNG MODAL (QR CHÚ RỂ & CÔ DÂU — CHUNGDOI STYLE)
          ======================================================== */
       const giftModal = $('giftModal');
-      function selectGiftTab(tab) {
-        document.querySelectorAll('[data-gift-tab]').forEach((b) => {
-          b.classList.toggle('active', b.dataset.giftTab === tab);
-        });
-        $('giftPanelGroom').classList.toggle('active', tab === 'groom');
-        $('giftPanelBride').classList.toggle('active', tab === 'bride');
-      }
-      $('openGiftBtn').addEventListener('click', () => {
-        selectGiftTab(cfg.side === 'nhagai' ? 'bride' : 'groom');
-        giftModal.classList.add('open');
-      });
-      document.querySelectorAll('[data-gift-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => selectGiftTab(btn.dataset.giftTab));
+      const openGiftBtn = $('openGiftBtn');
+      const giftCardGroom = $('giftCardGroom');
+      const giftCardBride = $('giftCardBride');
+      openGiftBtn.addEventListener('click', () => {
+        if (giftCardGroom && giftCardBride) {
+          giftCardGroom.style.order = cfg.side === 'nhagai' ? '2' : '1';
+          giftCardBride.style.order = cfg.side === 'nhagai' ? '1' : '2';
+        }
+        openGiftBtn.classList.add('is-popping');
+        setTimeout(() => {
+          giftModal.classList.add('open');
+          setTimeout(() => openGiftBtn.classList.remove('is-popping'), 300);
+        }, 240);
       });
       document.querySelectorAll('[data-copy-stk]').forEach((btn) => {
         btn.addEventListener('click', async () => {
