@@ -2268,6 +2268,69 @@
         musicBtn.classList.add('paused');
       }
 
+      /* ========================================================
+         SMOOTH AUTO-SCROLL TO BOTTOM (pauses immediately on user scroll/touch)
+         ======================================================== */
+      let autoScrollActive = false;
+      let autoScrollRaf = null;
+      let autoScrollTimer = null;
+      let autoScrollPos = 0;
+      let autoScrollLastTs = 0;
+
+      function stopAutoScroll() {
+        autoScrollActive = false;
+        if (autoScrollTimer) {
+          clearTimeout(autoScrollTimer);
+          autoScrollTimer = null;
+        }
+        if (autoScrollRaf) {
+          cancelAnimationFrame(autoScrollRaf);
+          autoScrollRaf = null;
+        }
+      }
+
+      function startAutoScroll(delayMs = 1500) {
+        stopAutoScroll();
+        autoScrollTimer = setTimeout(() => {
+          autoScrollTimer = null;
+          if (document.body.classList.contains('locked')) return;
+          autoScrollActive = true;
+          autoScrollPos = window.scrollY || 0;
+          autoScrollLastTs = 0;
+          const pxPerSec = window.innerWidth >= 768 ? 68 : 54;
+
+          function step(ts) {
+            if (!autoScrollActive) return;
+            if (!autoScrollLastTs) autoScrollLastTs = ts;
+            const dt = Math.min(0.05, (ts - autoScrollLastTs) / 1000);
+            autoScrollLastTs = ts;
+
+            const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            autoScrollPos += pxPerSec * dt;
+
+            if (autoScrollPos >= maxY) {
+              window.scrollTo({ top: maxY, behavior: 'instant' });
+              stopAutoScroll();
+              return;
+            }
+            window.scrollTo({ top: autoScrollPos, behavior: 'instant' });
+            autoScrollRaf = requestAnimationFrame(step);
+          }
+
+          autoScrollRaf = requestAnimationFrame(step);
+        }, delayMs);
+      }
+
+      // Immediately hand control back to user on any manual scroll/touch/interaction
+      ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, (e) => {
+          if (!autoScrollActive && !autoScrollTimer) return;
+          if (e.target && e.target.closest && e.target.closest('#musicBtn, #openInviteBtn')) return;
+          if (evt === 'keydown' && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End'].includes(e.code)) return;
+          stopAutoScroll();
+        }, { passive: true });
+      });
+
       function openInvite() {
         if (opened) return;
         opened = true;
@@ -2277,6 +2340,7 @@
           coverScreen.classList.add('is-hidden');
           document.body.classList.remove('locked');
           musicBtn.classList.add('visible');
+          startAutoScroll(1500);
         }, 280);
       }
 
@@ -2286,6 +2350,7 @@
         document.body.classList.remove('locked');
         musicBtn.classList.add('visible', 'paused');
         opened = true;
+        startAutoScroll(1500);
       }
 
       musicBtn.addEventListener('click', () => {
