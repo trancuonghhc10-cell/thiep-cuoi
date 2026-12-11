@@ -1578,7 +1578,7 @@
     .gift-modal-box {
       position: relative;
       width: 100%;
-      max-width: 540px;
+      max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
       background: #fff7eb;
@@ -3044,17 +3044,16 @@
       });
 
       /* ========================================================
-         HỘP QUÀ MỪNG MODAL (QR CHÚ RỂ & CÔ DÂU — CHUNGDOI STYLE)
+         HỘP QUÀ MỪNG MODAL (RIÊNG CHÚ RỂ CHO NHÀ TRAI / CÔ DÂU CHO NHÀ GÁI)
          ======================================================== */
       const giftModal = $('giftModal');
       const openGiftBtn = $('openGiftBtn');
       const giftCardGroom = $('giftCardGroom');
       const giftCardBride = $('giftCardBride');
       openGiftBtn.addEventListener('click', () => {
-        if (giftCardGroom && giftCardBride) {
-          giftCardGroom.style.order = cfg.side === 'nhagai' ? '2' : '1';
-          giftCardBride.style.order = cfg.side === 'nhagai' ? '1' : '2';
-        }
+        const isBride = cfg.side === 'nhagai';
+        if (giftCardGroom) giftCardGroom.style.display = isBride ? 'none' : 'flex';
+        if (giftCardBride) giftCardBride.style.display = isBride ? 'flex' : 'none';
         openGiftBtn.classList.add('is-popping');
         setTimeout(() => {
           giftModal.classList.add('open');

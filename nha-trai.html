@@ -9,14 +9,14 @@
   <meta property="og:site_name" content="Thiệp Cưới Trần Cường &amp; Lương Thúy" />
   <meta property="og:title" content="Trần Cường &amp; Lương Thúy" />
   <meta property="og:description" content="Thân mời quý khách đến dự lễ cưới của Trần Cường &amp; Lương Thúy | Thứ Bảy, 2 tháng 1, 2027 | Studio Dân Huyền, Thôn 6, Hải Xuân, Ninh Bình." />
-  <meta property="og:image" content="https://trancuonghhc10-cell.github.io/thiep-cuoi/assets/og-nhatrai.jpg?v=3" />
+  <meta property="og:image" content="./assets/og-nhatrai.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Trần Cường &amp; Lương Thúy" />
   <meta name="twitter:description" content="Thân mời quý khách đến dự lễ cưới của Trần Cường &amp; Lương Thúy | Thứ Bảy, 2 tháng 1, 2027 | Studio Dân Huyền, Thôn 6, Hải Xuân, Ninh Bình." />
-  <meta name="twitter:image" content="https://trancuonghhc10-cell.github.io/thiep-cuoi/assets/og-nhatrai.jpg?v=3" />
+  <meta name="twitter:image" content="./assets/og-nhatrai.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Ms+Madi&family=The+Nautigal:wght@400;700&family=Viaoda+Libre&display=swap" rel="stylesheet" />
@@ -1578,7 +1578,7 @@
     .gift-modal-box {
       position: relative;
       width: 100%;
-      max-width: 540px;
+      max-width: 440px;
       max-height: 90vh;
       overflow-y: auto;
       background: #fff7eb;
@@ -3044,17 +3044,16 @@
       });
 
       /* ========================================================
-         HỘP QUÀ MỪNG MODAL (QR CHÚ RỂ & CÔ DÂU — CHUNGDOI STYLE)
+         HỘP QUÀ MỪNG MODAL (RIÊNG CHÚ RỂ CHO NHÀ TRAI / CÔ DÂU CHO NHÀ GÁI)
          ======================================================== */
       const giftModal = $('giftModal');
       const openGiftBtn = $('openGiftBtn');
       const giftCardGroom = $('giftCardGroom');
       const giftCardBride = $('giftCardBride');
       openGiftBtn.addEventListener('click', () => {
-        if (giftCardGroom && giftCardBride) {
-          giftCardGroom.style.order = cfg.side === 'nhagai' ? '2' : '1';
-          giftCardBride.style.order = cfg.side === 'nhagai' ? '1' : '2';
-        }
+        const isBride = cfg.side === 'nhagai';
+        if (giftCardGroom) giftCardGroom.style.display = isBride ? 'none' : 'flex';
+        if (giftCardBride) giftCardBride.style.display = isBride ? 'flex' : 'none';
         openGiftBtn.classList.add('is-popping');
         setTimeout(() => {
           giftModal.classList.add('open');
