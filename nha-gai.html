@@ -2595,12 +2595,13 @@
         try {
           const api = await initFirestore();
           if (api) {
-            await api.addDoc(api.collection(api.db, 'rsvps'), {
+            const docRef = await api.addDoc(api.collection(api.db, 'rsvps'), {
               name,
               attend,
               side,
               createdAt: api.serverTimestamp()
             });
+            payload.docId = docRef.id;
             savedToCloud = true;
           }
         } catch (err) {
@@ -2733,12 +2734,13 @@
         try {
           const api = await initFirestore();
           if (api) {
-            await api.addDoc(api.collection(api.db, 'wishes'), {
+            const docRef = await api.addDoc(api.collection(api.db, 'wishes'), {
               name,
               message,
               side,
               createdAt: api.serverTimestamp()
             });
+            entry.docId = docRef.id;
             savedToCloud = true;
           }
         } catch (err) {
