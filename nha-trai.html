@@ -2307,9 +2307,9 @@
             <h2 class="card-heading">THÔNG TIN TIỆC CƯỚI</h2>
 
             <div class="schedule-block">
-              <p class="schedule-title" id="partyTitle">TIỆC CƯỚI SẼ DIỄN RA TẠI<br />TƯ GIA NHÀ TRAI</p>
+              <p class="schedule-title" id="partyTitle">TIỆC CƯỚI NHÀ TRAI SẼ DIỄN RA VÀO LÚC:</p>
               <div class="schedule-time-line">
-                <span id="partyTime">VÀO LÚC 16:00</span>
+                <span id="partyTime">16:00</span>
                 <span id="partyWeekday">THỨ BẢY</span>
               </div>
               <div class="schedule-date-split">
@@ -2728,10 +2728,10 @@
 
         $('ceremony1Time').textContent = `VÀO LÚC ${cfg.vuQuyTime}`;
         $('ceremony2Time').textContent = `VÀO LÚC ${cfg.thanhHonTime}`;
-        $('partyTitle').innerHTML = isBride
-          ? 'TIỆC CƯỚI SẼ DIỄN RA TẠI<br />TƯ GIA NHÀ GÁI'
-          : 'TIỆC CƯỚI SẼ DIỄN RA TẠI<br />TƯ GIA NHÀ TRAI';
-        $('partyTime').textContent = `VÀO LÚC ${cfg.partyTime}`;
+        $('partyTitle').textContent = isBride
+          ? 'TIỆC CƯỚI NHÀ GÁI SẼ DIỄN RA VÀO LÚC:'
+          : 'TIỆC CƯỚI NHÀ TRAI SẼ DIỄN RA VÀO LÚC:';
+        $('partyTime').textContent = cfg.partyTime;
         $('heroPhoto').src = cfg.heroPhoto;
 
         const desiredMusic = cfg.musicSrc || (isBride ? './assets/music.mp3?v=3' : './assets/music-vaycuoi.mp3?v=1');
