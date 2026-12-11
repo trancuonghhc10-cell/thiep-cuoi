@@ -533,6 +533,7 @@
       pointer-events: none;
       filter: drop-shadow(0 4px 8px rgba(45, 10, 14, 0.24));
       animation: drFloatHeroFlower 5.2s ease-in-out infinite;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Emerging tilted white-bordered polaroid photo */
@@ -548,12 +549,43 @@
       z-index: 4;
       animation: drFloatPolaroid 6.5s ease-in-out 0.4s infinite;
       cursor: pointer;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
     }
     .hero-env-polaroid img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 14%;
+    }
+
+    /* Interactive envelope click animation */
+    .envelope-hero-stage.env-popped .hero-env-polaroid {
+      animation: none;
+      transform: translateY(-30px) rotate(4deg) scale(1.07);
+      box-shadow: 0 22px 44px rgba(34, 6, 10, 0.44);
+      z-index: 8;
+    }
+    .envelope-hero-stage.env-popped .hero-env-flower {
+      animation: none;
+      transform: rotate(-24deg) translate(-8px, -10px) scale(1.05);
+    }
+    .envelope-hero-stage.env-popped .gold-wax-seal {
+      transform: translate(-50%, -50%) scale(1.12);
+      filter: drop-shadow(0 6px 14px rgba(196, 145, 62, 0.65));
+    }
+
+    .env-spark-heart {
+      position: absolute;
+      left: 50%;
+      top: 72%;
+      z-index: 12;
+      pointer-events: none;
+      animation: envHeartBurst 1.35s cubic-bezier(0.18, 0.89, 0.32, 1) forwards;
+    }
+    @keyframes envHeartBurst {
+      0% { transform: translate(-50%, 0) scale(0.4) rotate(0deg); opacity: 0; }
+      18% { opacity: 0.95; }
+      100% { transform: translate(calc(-50% + var(--bx, 0px)), var(--by, -110px)) scale(1.1) rotate(var(--br, 24deg)); opacity: 0; }
     }
 
     /* Front velvet V-pocket */
@@ -564,7 +596,7 @@
       bottom: 4%;
       height: 42%;
       z-index: 6;
-      pointer-events: none;
+      cursor: pointer;
     }
     .velvet-front-shape {
       position: absolute;
@@ -582,6 +614,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      pointer-events: none;
     }
 
     /* Gold embossed heart wax seal centered on V-point */
@@ -593,7 +626,12 @@
       height: 54px;
       transform: translate(-50%, -50%);
       z-index: 7;
+      cursor: pointer;
       filter: drop-shadow(0 5px 8px rgba(25, 4, 6, 0.48));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+    }
+    .velvet-front-pocket:hover .gold-wax-seal {
+      transform: translate(-50%, -50%) scale(1.08);
     }
     @media (min-width: 768px) {
       .gold-wax-seal { width: 64px; height: 64px; }
@@ -888,10 +926,13 @@
       background: #e9e0d6;
       cursor: pointer;
       transition:
-        transform 1.05s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.9s ease,
-        filter 0.9s ease;
+        transform 1100ms ease-in-out,
+        opacity 1100ms ease-in-out,
+        box-shadow 600ms ease;
       will-change: transform, opacity;
+    }
+    .cf-slide.is-active {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.36), 0 20px 44px rgba(45, 10, 14, 0.28);
     }
     @media (min-width: 768px) {
       .cf-slide {
@@ -1319,6 +1360,184 @@
       margin: 0;
       white-space: pre-wrap;
       word-break: break-word;
+    }
+
+    /* ============================================================
+       SECTION 7: HỘP QUÀ MỪNG (WEDDING GIFT BOX + BANK QR MODAL)
+       ============================================================ */
+    .gift-section {
+      position: relative;
+      padding: 12px 20px 30px;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gift-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 410px;
+      background-color: #fbf5eb;
+      background-image: url('./assets/theme-red/cream-paper.webp');
+      background-size: cover;
+      border-radius: 12px;
+      padding: 30px 24px 32px;
+      text-align: center;
+      box-shadow: 4px 6px 18px rgba(48, 12, 16, 0.16);
+      border: 1px solid rgba(81, 20, 25, 0.1);
+    }
+    @media (min-width: 768px) {
+      .gift-card { max-width: 500px; }
+    }
+    .gift-icon-wrap {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #681c23, #4c1116 70%, #370a0f 100%);
+      color: #f8e5c4;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(81, 20, 25, 0.28);
+      animation: giftBob 2.8s ease-in-out infinite;
+    }
+    @keyframes giftBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-5px) rotate(-3deg); }
+      70% { transform: translateY(-3px) rotate(3deg); }
+    }
+    .gift-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      margin: 0 0 10px;
+    }
+    .gift-desc {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: rgba(81, 20, 25, 0.78);
+      margin: 0 auto 20px;
+      max-width: 340px;
+    }
+    .gift-open-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #5d181f 0%, #481015 100%);
+      color: #fff7ee;
+      padding: 12px 30px;
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(81, 20, 25, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .gift-open-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(81, 20, 25, 0.36);
+    }
+
+    /* Gift QR Modal contents */
+    .gift-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+    .gift-tab-btn {
+      border: 1.5px solid rgba(81, 20, 25, 0.22);
+      border-radius: 10px;
+      background: #fffaf3;
+      color: var(--burgundy);
+      padding: 10px 8px;
+      font-family: var(--font-serif);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .gift-tab-btn.active {
+      background: var(--burgundy);
+      border-color: var(--burgundy);
+      color: #fff7eb;
+      box-shadow: 0 4px 12px rgba(81, 20, 25, 0.24);
+    }
+    .gift-qr-panel {
+      display: none;
+      text-align: center;
+    }
+    .gift-qr-panel.active {
+      display: block;
+    }
+    .gift-qr-box {
+      background: #ffffff;
+      border: 1px solid rgba(81, 20, 25, 0.14);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 0 auto 14px;
+      max-width: 280px;
+      box-shadow: 0 6px 18px rgba(45, 10, 14, 0.08);
+    }
+    .gift-qr-box img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      display: block;
+    }
+    .gift-bank-meta {
+      background: #fffaf3;
+      border: 1px solid rgba(81, 20, 25, 0.12);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #4b2327;
+    }
+    .gift-bank-meta strong {
+      color: var(--burgundy);
+    }
+    .gift-modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .gift-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .gift-action-btn.primary {
+      border: 0;
+      background: var(--burgundy);
+      color: #fff7eb;
+    }
+    .gift-action-btn.secondary {
+      border: 1.5px solid var(--burgundy);
+      background: transparent;
+      color: var(--burgundy);
+    }
+    .gift-action-btn:active {
+      transform: scale(0.97);
     }
 
     /* ============================================================
@@ -1777,7 +1996,7 @@
 
         <p class="save-date-eyebrow">SAVE THE DATE</p>
 
-        <div class="envelope-hero-stage">
+        <div class="envelope-hero-stage" id="heroEnvelopeStage">
           <!-- Back Open Velvet Envelope with Lace Trim -->
           <div class="velvet-back-wrap">
             <div class="velvet-flap-up"></div>
@@ -1792,19 +2011,19 @@
           <img class="hero-env-flower" src="./assets/theme-red/burgundy-floral.webp" alt="" aria-hidden="true" />
 
           <!-- Emerging Tilted White-Bordered Polaroid Photo -->
-          <div class="hero-env-polaroid" id="heroPolaroidTrigger" title="Nhấp để xem ảnh lớn">
+          <div class="hero-env-polaroid" id="heroPolaroidTrigger" title="Chạm để mở ảnh">
             <img id="heroPhoto" src="./assets/photos/album-02.webp" alt="Ảnh cưới Trần Cường và Lương Thúy" />
           </div>
 
           <!-- Front Velvet V-Pocket + Gold Heart Wax Seal -->
-          <div class="velvet-front-pocket">
+          <div class="velvet-front-pocket" id="heroEnvelopePocket" title="Chạm vào phong thư">
             <div class="velvet-front-shape"></div>
             <svg class="velvet-front-svg" viewBox="0 0 300 160" preserveAspectRatio="none" aria-hidden="true">
               <path d="M 0,0 L 102,77 L 198,77 L 300,0" fill="none" stroke="rgba(255,235,220,0.14)" stroke-width="1.4" />
               <line x1="0" y1="160" x2="112" y2="75" stroke="rgba(25,4,6,0.34)" stroke-width="1.5" />
               <line x1="300" y1="160" x2="188" y2="75" stroke="rgba(25,4,6,0.34)" stroke-width="1.5" />
             </svg>
-            <img class="gold-wax-seal" src="./assets/theme-red/gold-heart-seal.webp" alt="Dấu sáp trái tim vàng" />
+            <img class="gold-wax-seal" id="heroWaxSeal" src="./assets/theme-red/gold-heart-seal.webp" alt="Dấu sáp trái tim vàng" />
           </div>
         </div>
 
@@ -1992,11 +2211,80 @@
         </div>
       </section>
 
+      <!-- SECTION 7: HỘP QUÀ MỪNG (MỪNG CƯỚI) -->
+      <section class="gift-section reveal">
+        <div class="gift-card">
+          <div class="gift-icon-wrap" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 12 20 22 4 22 4 12" />
+              <rect x="2" y="7" width="20" height="5" rx="1" />
+              <line x1="12" y1="22" x2="12" y2="7" />
+              <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+              <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+            </svg>
+          </div>
+          <h2 class="gift-title">HỘP QUÀ MỪNG</h2>
+          <p class="gift-desc">Cảm ơn bạn đã dành tình cảm và lời chúc tốt đẹp cho chúng mình. Nếu không thể đến chung vui trực tiếp, bạn có thể gửi món quà nhỏ tới cô dâu &amp; chú rể tại đây ♥</p>
+          <button type="button" class="gift-open-btn" id="openGiftBtn">
+            <span>🎁</span>
+            <span>Mở hộp mừng cưới</span>
+          </button>
+        </div>
+      </section>
+
       <!-- FOOTER -->
       <footer class="invite-footer">
         <p class="footer-thanks">Sự hiện diện của quý khách là niềm vinh hạnh của gia đình chúng tôi!</p>
         <p class="footer-sign" id="footerSign">♡ Trần Cường &amp; Lương Thúy · 2027</p>
       </footer>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       GIFT QR MODAL (Hộp quà mừng — Chú Rể & Cô Dâu)
+       ======================================================== -->
+  <div class="modal-backdrop" id="giftModal" role="dialog" aria-modal="true" aria-label="Hộp quà mừng cưới">
+    <div class="clean-modal">
+      <button type="button" class="modal-x" data-close="giftModal" aria-label="Đóng">&times;</button>
+      <h3>Hộp quà mừng cưới</h3>
+      <p class="m-desc">Chân thành cảm ơn tấm lòng và lời chúc phúc của Quý khách dành cho Trần Cường &amp; Lương Thúy ♥</p>
+
+      <div class="gift-tabs" id="giftTabs">
+        <button type="button" class="gift-tab-btn active" data-gift-tab="groom">Mừng Chú Rể</button>
+        <button type="button" class="gift-tab-btn" data-gift-tab="bride">Mừng Cô Dâu</button>
+      </div>
+
+      <!-- Groom QR (Techcombank) -->
+      <div class="gift-qr-panel active" id="giftPanelGroom">
+        <div class="gift-qr-box">
+          <img src="./assets/qr-groom.jpg" alt="Mã QR Techcombank chú rể Trần Mạnh Cường" />
+        </div>
+        <div class="gift-bank-meta">
+          <div>Ngân hàng: <strong>Techcombank</strong></div>
+          <div>Chủ tài khoản: <strong>TRAN MANH CUONG</strong></div>
+          <div>Số tài khoản: <strong>8811 1168 88</strong></div>
+        </div>
+        <div class="gift-modal-actions">
+          <button type="button" class="gift-action-btn primary" data-copy-stk="8811116888" data-copy-label="STK Chú Rể (8811 1168 88)">Sao chép STK</button>
+          <a class="gift-action-btn secondary" href="./assets/qr-groom.jpg" download="QR-Chu-Re-Tran-Manh-Cuong.jpg">Tải ảnh QR ↓</a>
+        </div>
+      </div>
+
+      <!-- Bride QR (VietinBank) -->
+      <div class="gift-qr-panel" id="giftPanelBride">
+        <div class="gift-qr-box">
+          <img src="./assets/qr-bride.jpg" alt="Mã QR VietinBank cô dâu Lương Thị Thúy" />
+        </div>
+        <div class="gift-bank-meta">
+          <div>Ngân hàng: <strong>VietinBank (CN Hai Bà Trưng)</strong></div>
+          <div>Chủ tài khoản: <strong>LUONG THI THUY</strong></div>
+          <div>Số tài khoản: <strong>100003498091</strong></div>
+        </div>
+        <div class="gift-modal-actions">
+          <button type="button" class="gift-action-btn primary" data-copy-stk="100003498091" data-copy-label="STK Cô Dâu (100003498091)">Sao chép STK</button>
+          <a class="gift-action-btn secondary" href="./assets/qr-bride.jpg" download="QR-Co-Dau-Luong-Thi-Thuy.jpg">Tải ảnh QR ↓</a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2243,6 +2531,11 @@
         $('partyTime').textContent = `VÀO LÚC ${cfg.partyTime}`;
         $('heroPhoto').src = cfg.heroPhoto;
 
+        const desiredMusic = cfg.musicSrc || (isBride ? './assets/music.mp3?v=3' : './assets/music.mp3?v=3');
+        if (bgAudio && bgAudio.getAttribute('src') !== desiredMusic) {
+          bgAudio.setAttribute('src', desiredMusic);
+        }
+
         $('mapHeading').textContent = mapInfo.heading;
         $('mapAddress').textContent = mapInfo.address;
         $('mapIframe').src = mapInfo.embed;
@@ -2384,8 +2677,45 @@
           coverScreen.classList.add('is-hidden');
           document.body.classList.remove('locked');
           musicBtn.classList.add('visible');
+          spawnEnvelopeHearts();
           startAutoScroll(1500);
-        }, 280);
+        }, 420);
+      }
+
+      /* ========================================================
+         HERO VELVET ENVELOPE INTERACTIVE CLICK EFFECT
+         ======================================================== */
+      const heroEnvelopeStage = $('heroEnvelopeStage');
+      const heroEnvelopePocket = $('heroEnvelopePocket');
+
+      function spawnEnvelopeHearts() {
+        if (!heroEnvelopeStage) return;
+        const colors = ['#c8984e', '#7d1e27', '#e5b869', '#a62c38'];
+        for (let i = 0; i < 8; i++) {
+          const h = document.createElement('div');
+          h.className = 'env-spark-heart';
+          const sz = 11 + (i % 3) * 4;
+          const bx = (i - 3.5) * 24 + ((i % 2) ? 8 : -8);
+          const by = -(95 + (i % 4) * 24);
+          const br = (i % 2 === 0 ? 1 : -1) * (16 + i * 5);
+          h.style.setProperty('--bx', `${bx}px`);
+          h.style.setProperty('--by', `${by}px`);
+          h.style.setProperty('--br', `${br}deg`);
+          h.style.animationDelay = `${i * 0.055}s`;
+          h.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${colors[i % colors.length]}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+          heroEnvelopeStage.appendChild(h);
+          setTimeout(() => h.remove(), 1600);
+        }
+      }
+
+      function toggleHeroEnvelope(e) {
+        if (e) e.stopPropagation();
+        if (!heroEnvelopeStage) return;
+        const popped = heroEnvelopeStage.classList.toggle('env-popped');
+        if (popped) spawnEnvelopeHearts();
+      }
+      if (heroEnvelopePocket) {
+        heroEnvelopePocket.addEventListener('click', toggleHeroEnvelope);
       }
 
       $('openInviteBtn').addEventListener('click', openInvite);
@@ -2429,8 +2759,7 @@
 
       function updateCoverflow() {
         const total = slides.length;
-        const isDesktop = window.innerWidth >= 768;
-        const stepX = isDesktop ? 172 : 112;
+        const opacities = [1, 0.75, 0.5, 0.3];
 
         slides.forEach((el, idx) => {
           let offset = idx - activeIdx;
@@ -2438,35 +2767,17 @@
           if (offset < -total / 2) offset += total;
           const abs = Math.abs(offset);
 
-          if (abs === 0) {
-            el.style.transform = `translateX(0px) translateZ(0px) rotateY(0deg) scale(1)`;
-            el.style.opacity = '1';
-            el.style.zIndex = '20';
-            el.style.pointerEvents = 'auto';
-          } else if (abs === 1) {
-            const sign = offset > 0 ? 1 : -1;
-            el.style.transform = `translateX(${sign * stepX}px) translateZ(-125px) rotateY(${-sign * 34}deg) scale(0.84)`;
-            el.style.opacity = '0.86';
-            el.style.zIndex = '15';
-            el.style.pointerEvents = 'auto';
-          } else if (abs === 2) {
-            const sign = offset > 0 ? 1 : -1;
-            el.style.transform = `translateX(${sign * stepX * 1.72}px) translateZ(-240px) rotateY(${-sign * 48}deg) scale(0.68)`;
-            el.style.opacity = '0.45';
-            el.style.zIndex = '10';
-            el.style.pointerEvents = 'auto';
-          } else if (abs === 3) {
-            const sign = offset > 0 ? 1 : -1;
-            el.style.transform = `translateX(${sign * stepX * 2.25}px) translateZ(-320px) rotateY(${-sign * 56}deg) scale(0.54)`;
-            el.style.opacity = '0.2';
-            el.style.zIndex = '5';
-            el.style.pointerEvents = 'none';
-          } else {
-            el.style.transform = `translateX(0px) translateZ(-380px) scale(0.45)`;
-            el.style.opacity = '0';
-            el.style.zIndex = '1';
-            el.style.pointerEvents = 'none';
-          }
+          const scale = abs === 0 ? 1 : (abs === 1 ? 0.85 : 0.7);
+          const translateX = offset * 60;
+          const translateZ = -abs * 150;
+          const rotateY = offset * 45;
+          const opacity = opacities[Math.min(abs, 3)];
+
+          el.style.transform = `translateX(${translateX}%) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`;
+          el.style.opacity = String(opacity);
+          el.style.zIndex = String(100 - abs);
+          el.style.pointerEvents = abs <= 2 ? 'auto' : 'none';
+          el.classList.toggle('is-active', abs === 0);
         });
         counterEl.textContent = `${activeIdx + 1} / ${total}`;
       }
@@ -2477,7 +2788,7 @@
       }
       function restartAuto() {
         clearInterval(autoTimer);
-        autoTimer = setInterval(() => stepSlide(1), 4200);
+        autoTimer = setInterval(() => stepSlide(1), 2100);
       }
 
       $('cfPrev').addEventListener('click', () => { stepSlide(-1); restartAuto(); });
@@ -2521,7 +2832,50 @@
       $('lbPrevBtn').addEventListener('click', () => openLightbox(lbIdx - 1));
       $('lbNextBtn').addEventListener('click', () => openLightbox(lbIdx + 1));
       lbModal.addEventListener('click', (e) => { if (e.target === lbModal) lbModal.classList.remove('open'); });
-      $('heroPolaroidTrigger').addEventListener('click', () => openLightbox(5));
+      $('heroPolaroidTrigger').addEventListener('click', (e) => {
+        if (heroEnvelopeStage && !heroEnvelopeStage.classList.contains('env-popped')) {
+          toggleHeroEnvelope(e);
+        } else {
+          openLightbox(5);
+        }
+      });
+
+      /* ========================================================
+         HỘP QUÀ MỪNG MODAL (QR CHÚ RỂ & CÔ DÂU)
+         ======================================================== */
+      const giftModal = $('giftModal');
+      function selectGiftTab(tab) {
+        document.querySelectorAll('[data-gift-tab]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.giftTab === tab);
+        });
+        $('giftPanelGroom').classList.toggle('active', tab === 'groom');
+        $('giftPanelBride').classList.toggle('active', tab === 'bride');
+      }
+      $('openGiftBtn').addEventListener('click', () => {
+        selectGiftTab(cfg.side === 'nhagai' ? 'bride' : 'groom');
+        giftModal.classList.add('open');
+      });
+      document.querySelectorAll('[data-gift-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => selectGiftTab(btn.dataset.giftTab));
+      });
+      document.querySelectorAll('[data-copy-stk]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const stk = btn.dataset.copyStk;
+          const label = btn.dataset.copyLabel || stk;
+          try {
+            await navigator.clipboard.writeText(stk);
+            showToast(`Đã sao chép ${label} ✓`);
+          } catch (_) {
+            const ta = document.createElement('textarea');
+            ta.value = stk;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(`Đã sao chép ${label} ✓`);
+          }
+        });
+      });
 
       /* ========================================================
          LIVE COUNTDOWN
