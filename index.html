@@ -2119,7 +2119,7 @@
     "partyDateISO": "2027-01-02T16:00:00+07:00",
     "heroPhoto": "./assets/photos/album-02.webp",
     "musicSrc": "./assets/music.mp3?v=3",
-    "webhookUrl": "",
+    "webhookUrl": "https://script.google.com/macros/s/AKfycbwvumLaxGYroWYlVTRDxCGc-gFVd9i3eiVsFY0TRfSzpOldJx1sTlAhF9IOUfV-mJAm/exec",
     "firebase": {
       "apiKey": "AIzaSyCa9hX5LJZFZohYvVvoGHLH8VjpvQi91rg",
       "authDomain": "thiep-cuoi-cuong-thuy.firebaseapp.com",
@@ -2621,7 +2621,12 @@
         } catch (_) {}
 
         if (cfg.webhookUrl) {
-          fetch(cfg.webhookUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).catch(() => {});
+          fetch(cfg.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }).catch(() => {});
         }
 
         rsvpSubmitting = false;
@@ -2763,7 +2768,12 @@
         }
 
         if (cfg.webhookUrl) {
-          fetch(cfg.webhookUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(entry) }).catch(() => {});
+          fetch(cfg.webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(entry)
+          }).catch(() => {});
         }
 
         wishSubmitting = false;
