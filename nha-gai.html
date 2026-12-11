@@ -1248,6 +1248,10 @@
     .gb-submit-btn:active {
       transform: scale(0.98);
     }
+    .gb-submit-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
     .wishes-list {
       position: relative;
@@ -1271,17 +1275,31 @@
       border-radius: 8px;
       padding: 10px 12px;
     }
+    .wish-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 3px;
+    }
     .wish-author {
       font-size: 13.5px;
       font-weight: 700;
       color: var(--burgundy);
-      margin: 0 0 3px;
+      margin: 0;
+    }
+    .wish-time {
+      font-size: 11px;
+      color: rgba(81, 20, 25, 0.48);
+      white-space: nowrap;
     }
     .wish-body {
       font-size: 13px;
       line-height: 1.5;
       color: rgba(81, 20, 25, 0.85);
       margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     /* ============================================================
@@ -1939,17 +1957,17 @@
             <h2 class="gb-title">SỔ LƯU BÚT</h2>
 
             <form id="guestbookForm">
-              <input class="gb-input" type="text" id="gbName" placeholder="Nhập tên*" required />
-              <textarea class="gb-textarea" id="gbMessage" placeholder="Nhập lời chúc*" required></textarea>
+              <input class="gb-input" type="text" id="gbName" placeholder="Nhập tên*" maxlength="100" required />
+              <textarea class="gb-textarea" id="gbMessage" placeholder="Nhập lời chúc*" maxlength="1000" required></textarea>
 
               <div class="gb-actions">
                 <button type="button" class="wand-btn" id="openSuggestBtn" title="Gợi ý lời chúc hay">🪄</button>
-                <button type="submit" class="gb-submit-btn">GỬI LỜI CHÚC</button>
+                <button type="submit" class="gb-submit-btn" id="gbSubmitBtn">GỬI LỜI CHÚC</button>
               </div>
             </form>
 
             <div class="wishes-list" id="wishesList">
-              <p class="wishes-empty">Chưa có lời chúc nào. Hãy là người đầu tiên!</p>
+              <p class="wishes-empty">Đang tải lời chúc...</p>
             </div>
           </div>
         </div>
@@ -1974,7 +1992,7 @@
 
       <form id="rsvpModalForm">
         <label class="m-label" for="rsvpNameInput">Tên của bạn</label>
-        <input class="m-input" type="text" id="rsvpNameInput" placeholder="Nhập tên của bạn" required />
+        <input class="m-input" type="text" id="rsvpNameInput" placeholder="Nhập tên của bạn" maxlength="100" required />
 
         <span class="m-label">Bạn sẽ đến chứ?</span>
         <div class="rsvp-radio-group" id="rsvpRadioGroup">
@@ -2092,6 +2110,14 @@
     "heroPhoto": "./assets/photos/album-02.webp",
     "musicSrc": "./assets/music.mp3?v=3",
     "webhookUrl": "",
+    "firebase": {
+      "apiKey": "AIzaSyCa9hX5LJZFZohYvVvoGHLH8VjpvQi91rg",
+      "authDomain": "thiep-cuoi-cuong-thuy.firebaseapp.com",
+      "projectId": "thiep-cuoi-cuong-thuy",
+      "storageBucket": "thiep-cuoi-cuong-thuy.firebasestorage.app",
+      "messagingSenderId": "604649125179",
+      "appId": "1:604649125179:web:0217e4306cf2370504331e"
+    },
     "maps": {
       "nhatrai": {
         "heading": "TIỆC CƯỚI SẼ TỔ CHỨC TẠI TƯ GIA NHÀ TRAI",
@@ -2493,15 +2519,52 @@
       setInterval(updateCountdown, 1000);
 
       /* ========================================================
+         CLOUD FIRESTORE BACKEND (RSVP + REAL-TIME GUESTBOOK)
+         ======================================================== */
+      let fbReady = null;
+      let fbApi = null;
+
+      function initFirestore() {
+        if (fbReady) return fbReady;
+        if (!cfg.firebase || !cfg.firebase.apiKey || !cfg.firebase.projectId) {
+          fbReady = Promise.resolve(null);
+          return fbReady;
+        }
+        fbReady = Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+        ]).then(([appMod, fsMod]) => {
+          const app = appMod.initializeApp(cfg.firebase);
+          const db = fsMod.getFirestore(app);
+          fbApi = {
+            db,
+            collection: fsMod.collection,
+            addDoc: fsMod.addDoc,
+            query: fsMod.query,
+            orderBy: fsMod.orderBy,
+            limit: fsMod.limit,
+            onSnapshot: fsMod.onSnapshot,
+            serverTimestamp: fsMod.serverTimestamp
+          };
+          return fbApi;
+        }).catch((err) => {
+          console.warn('Firestore unavailable, using local fallback:', err);
+          return null;
+        });
+        return fbReady;
+      }
+
+      /* ========================================================
          RSVP MODAL
          ======================================================== */
       const rsvpModal = $('rsvpModal');
       const rsvpNameInput = $('rsvpNameInput');
       const rsvpSubmitBtn = $('rsvpSubmitBtn');
       let selectedAttend = '';
+      let rsvpSubmitting = false;
 
       function checkRsvpReady() {
-        rsvpSubmitBtn.disabled = !(rsvpNameInput.value.trim() && selectedAttend);
+        rsvpSubmitBtn.disabled = rsvpSubmitting || !(rsvpNameInput.value.trim() && selectedAttend);
       }
       rsvpNameInput.addEventListener('input', checkRsvpReady);
       document.querySelectorAll('.rsvp-radio-card').forEach((card) => {
@@ -2517,23 +2580,58 @@
       $('openRsvpBtn').addEventListener('click', () => rsvpModal.classList.add('open'));
       $('rsvpModalForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = rsvpNameInput.value.trim();
-        if (!name || !selectedAttend) return;
-        const payload = { type: 'rsvp', side: cfg.side, name, attend: selectedAttend, at: new Date().toISOString() };
+        const name = rsvpNameInput.value.trim().slice(0, 100);
+        if (!name || !selectedAttend || rsvpSubmitting) return;
+
+        rsvpSubmitting = true;
+        rsvpSubmitBtn.disabled = true;
+        rsvpSubmitBtn.textContent = 'Đang gửi...';
+
+        const side = cfg.side === 'nhagai' ? 'nhagai' : 'nhatrai';
+        const attend = selectedAttend;
+        const payload = { type: 'rsvp', side, name, attend, at: new Date().toISOString() };
+
+        let savedToCloud = false;
+        try {
+          const api = await initFirestore();
+          if (api) {
+            await api.addDoc(api.collection(api.db, 'rsvps'), {
+              name,
+              attend,
+              side,
+              createdAt: api.serverTimestamp()
+            });
+            savedToCloud = true;
+          }
+        } catch (err) {
+          console.error('Firestore RSVP error:', err);
+        }
+
         try {
           const arr = JSON.parse(localStorage.getItem('rsvp_cuong_thuy_red') || '[]');
           arr.unshift(payload);
           localStorage.setItem('rsvp_cuong_thuy_red', JSON.stringify(arr));
         } catch (_) {}
+
         if (cfg.webhookUrl) {
           fetch(cfg.webhookUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).catch(() => {});
         }
+
+        rsvpSubmitting = false;
+        rsvpSubmitBtn.textContent = 'Gửi xác nhận';
         rsvpModal.classList.remove('open');
         e.target.reset();
         selectedAttend = '';
         document.querySelectorAll('.rsvp-radio-card').forEach((c) => c.classList.remove('selected'));
         checkRsvpReady();
-        showToast(`Cảm ơn ${name} đã xác nhận tham dự!`);
+
+        if (!savedToCloud && cfg.firebase && cfg.firebase.projectId) {
+          showToast(`Đã ghi nhận tạm thời cho ${name}. Vui lòng kiểm tra kết nối mạng!`);
+        } else if (attend === 'Tôi sẽ đến') {
+          showToast(`Cảm ơn ${name} đã xác nhận tham dự! ♥`);
+        } else {
+          showToast(`Cảm ơn ${name} đã phản hồi. Hẹn gặp bạn dịp gần nhất!`);
+        }
       });
 
       /* ========================================================
@@ -2541,42 +2639,132 @@
          ======================================================== */
       const STORAGE_KEY = 'wishes_cuong_thuy_red';
       const wishesListEl = $('wishesList');
+      const gbSubmitBtn = $('gbSubmitBtn');
+      let wishSubmitting = false;
 
-      function loadWishes() {
-        let items = [];
-        try { items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) {}
-        if (!items.length) {
-          wishesListEl.innerHTML = '<p class="wishes-empty">Chưa có lời chúc nào. Hãy là người đầu tiên!</p>';
-          return;
-        }
-        wishesListEl.innerHTML = items.map((w) => `
-          <div class="wish-item">
-            <p class="wish-author">${escapeHtml(w.name)}</p>
-            <p class="wish-body">${escapeHtml(w.message)}</p>
-          </div>
-        `).join('');
-      }
       function escapeHtml(s) {
         return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       }
 
-      $('guestbookForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const name = $('gbName').value.trim();
-        const message = $('gbMessage').value.trim();
-        if (!name || !message) return;
-        const entry = { type: 'wish', side: cfg.side, name, message, at: new Date().toISOString() };
+      function formatWishDate(ts) {
+        if (!ts) return '';
         try {
-          const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-          items.unshift(entry);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-        } catch (_) {}
+          const d = typeof ts.toDate === 'function' ? ts.toDate() : new Date(ts);
+          if (Number.isNaN(d.getTime())) return '';
+          const dd = String(d.getDate()).padStart(2, '0');
+          const mm = String(d.getMonth() + 1).padStart(2, '0');
+          const yyyy = d.getFullYear();
+          return `${dd}/${mm}/${yyyy}`;
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function renderWishes(items) {
+        if (!items || !items.length) {
+          wishesListEl.innerHTML = '<p class="wishes-empty">Chưa có lời chúc nào. Hãy là người đầu tiên!</p>';
+          return;
+        }
+        wishesListEl.innerHTML = items.map((w) => {
+          const dateStr = formatWishDate(w.createdAt || w.at);
+          return `
+          <div class="wish-item">
+            <div class="wish-head">
+              <p class="wish-author">${escapeHtml(w.name)}</p>
+              ${dateStr ? `<span class="wish-time">${escapeHtml(dateStr)}</span>` : ''}
+            </div>
+            <p class="wish-body">${escapeHtml(w.message)}</p>
+          </div>
+        `;
+        }).join('');
+      }
+
+      function loadLocalWishes() {
+        let items = [];
+        try { items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) {}
+        renderWishes(items);
+      }
+
+      async function subscribeWishes() {
+        const api = await initFirestore();
+        if (!api) {
+          loadLocalWishes();
+          return;
+        }
+        const q = api.query(
+          api.collection(api.db, 'wishes'),
+          api.orderBy('createdAt', 'desc'),
+          api.limit(100)
+        );
+        api.onSnapshot(q, (snapshot) => {
+          const items = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.name && data.message) {
+              items.push({
+                name: data.name,
+                message: data.message,
+                side: data.side || 'nhatrai',
+                createdAt: data.createdAt
+              });
+            }
+          });
+          renderWishes(items);
+        }, (err) => {
+          console.error('Firestore wishes listener error:', err);
+          loadLocalWishes();
+        });
+      }
+
+      $('guestbookForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = $('gbName').value.trim().slice(0, 100);
+        const message = $('gbMessage').value.trim().slice(0, 1000);
+        if (!name || !message || wishSubmitting) return;
+
+        wishSubmitting = true;
+        gbSubmitBtn.disabled = true;
+        gbSubmitBtn.textContent = 'ĐANG GỬI...';
+
+        const side = cfg.side === 'nhagai' ? 'nhagai' : 'nhatrai';
+        const entry = { type: 'wish', side, name, message, at: new Date().toISOString() };
+        let savedToCloud = false;
+
+        try {
+          const api = await initFirestore();
+          if (api) {
+            await api.addDoc(api.collection(api.db, 'wishes'), {
+              name,
+              message,
+              side,
+              createdAt: api.serverTimestamp()
+            });
+            savedToCloud = true;
+          }
+        } catch (err) {
+          console.error('Firestore wish error:', err);
+        }
+
+        if (!savedToCloud) {
+          try {
+            const items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            items.unshift(entry);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+          } catch (_) {}
+          loadLocalWishes();
+        }
+
         if (cfg.webhookUrl) {
           fetch(cfg.webhookUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify(entry) }).catch(() => {});
         }
+
+        wishSubmitting = false;
+        gbSubmitBtn.disabled = false;
+        gbSubmitBtn.textContent = 'GỬI LỜI CHÚC';
         e.target.reset();
-        loadWishes();
-        showToast('Đã gửi lời chúc tới Trần Cường & Lương Thúy ♥');
+        showToast(savedToCloud
+          ? 'Đã gửi lời chúc tới Trần Cường & Lương Thúy ♥'
+          : 'Đã lưu lời chúc tạm thời trên máy (kiểm tra kết nối mạng).');
       });
 
       // Suggested wishes bank (matching ChungDoi categories & tones)
@@ -2709,7 +2897,7 @@
       renderInvitation();
       buildCoverflow();
       restartAuto();
-      loadWishes();
+      subscribeWishes();
     })();
   </script>
 </body>
